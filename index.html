@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Earth Surface Temperature Modeling</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <h1>🌍 Earth Surface Temperature Modeling</h1>
+            <p class="subtitle">Interactive simulation and visualization of Earth's temperature dynamics</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab-button active" data-tab="calculator">Temperature Calculator</button>
+            <button class="tab-button" data-tab="history">Temperature History</button>
+            <button class="tab-button" data-tab="comparison">Factor Comparison</button>
+            <button class="tab-button" data-tab="education">Education</button>
+        </div>
+
+        <!-- Temperature Calculator Tab -->
+        <div class="tab-content active" id="calculator">
+            <div class="calculator-grid">
+                <div class="controls-panel">
+                    <h2>Input Parameters</h2>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            Solar Constant (S₀)
+                            <span class="tooltip" title="Energy from the Sun per unit area at Earth's distance">ℹ️</span>
+                        </label>
+                        <div class="input-display">
+                            <input type="range" id="solarConstant" min="900" max="1500" value="1361" step="10" class="slider">
+                            <span id="solarConstantValue" class="value-display">1361 W/m²</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            Planetary Albedo (α)
+                            <span class="tooltip" title="Fraction of solar energy reflected back to space">ℹ️</span>
+                        </label>
+                        <div class="input-display">
+                            <input type="range" id="albedo" min="0" max="0.9" value="0.30" step="0.01" class="slider">
+                            <span id="albedoValue" class="value-display">0.30</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            Surface Emissivity (ε)
+                            <span class="tooltip" title="Efficiency of Earth's surface in emitting thermal radiation">ℹ️</span>
+                        </label>
+                        <div class="input-display">
+                            <input type="range" id="emissivity" min="0.5" max="1.0" value="0.94" step="0.01" class="slider">
+                            <span id="emissivityValue" class="value-display">0.94</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            Atmospheric Layers (n)
+                            <span class="tooltip" title="Number of atmospheric layers for greenhouse effect">ℹ️</span>
+                        </label>
+                        <div class="input-display">
+                            <input type="range" id="layers" min="0" max="10" value="1" step="1" class="slider">
+                            <span id="layersValue" class="value-display">1</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            Atmospheric Emissivity (ε_atm)
+                            <span class="tooltip" title="Emissivity of atmospheric layers">ℹ️</span>
+                        </label>
+                        <div class="input-display">
+                            <input type="range" id="atmEmissivity" min="0" max="1.0" value="0.78" step="0.01" class="slider">
+                            <span id="atmEmissivityValue" class="value-display">0.78</span>
+                        </div>
+                    </div>
+
+                    <div class="preset-buttons">
+                        <button class="btn btn--sm" onclick="setPreset('earth')">🌍 Current Earth</button>
+                        <button class="btn btn--sm" onclick="setPreset('snowball')">❄️ Snowball Earth</button>
+                        <button class="btn btn--sm" onclick="setPreset('greenhouse')">🔥 Hot Greenhouse</button>
+                        <button class="btn btn--sm" onclick="setPreset('noatm')">🌑 No Atmosphere</button>
+                    </div>
+                </div>
+
+                <div class="results-panel">
+                    <h2>Calculated Results</h2>
+                    
+                    <div class="result-card main-result">
+                        <div class="result-title">Surface Temperature</div>
+                        <div class="result-value-large">
+                            <span id="tempKelvin">288.0</span> K
+                        </div>
+                        <div class="result-value-secondary">
+                            <span id="tempCelsius">15.0</span> °C
+                        </div>
+                    </div>
+
+                    <div class="result-grid">
+                        <div class="result-card">
+                            <div class="result-title">Absorbed Solar Radiation</div>
+                            <div class="result-value"><span id="absorbedRad">952</span> W/m²</div>
+                        </div>
+                        <div class="result-card">
+                            <div class="result-title">Emitted Radiation</div>
+                            <div class="result-value"><span id="emittedRad">390</span> W/m²</div>
+                        </div>
+                        <div class="result-card">
+                            <div class="result-title">Greenhouse Effect</div>
+                            <div class="result-value"><span id="greenhouse">+33</span> K</div>
+                        </div>
+                        <div class="result-card">
+                            <div class="result-title">Reflected Radiation</div>
+                            <div class="result-value"><span id="reflectedRad">408</span> W/m²</div>
+                        </div>
+                    </div>
+
+                    <div class="formula-display">
+                        <h3>Formula Used:</h3>
+                        <div id="formulaText" class="formula"></div>
+                    </div>
+
+                    <div class="energy-diagram">
+                        <h3>Energy Balance Diagram</h3>
+                        <canvas id="energyDiagram" width="400" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Temperature History Tab -->
+        <div class="tab-content" id="history">
+            <h2>Earth's Temperature History</h2>
+            <p class="section-description">Explore 4.5 billion years of Earth's temperature evolution</p>
+            
+            <div class="timeline-container">
+                <canvas id="historyChart" style="max-height: 400px;"></canvas>
+            </div>
+
+            <div class="timeline-interactive">
+                <div id="timelinePoints" class="timeline-points"></div>
+            </div>
+
+            <div id="periodDetails" class="period-details" style="display: none;">
+                <h3 id="periodName"></h3>
+                <div class="period-info-grid">
+                    <div class="info-item">
+                        <strong>Time:</strong> <span id="periodTime"></span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Temperature Range:</strong> <span id="periodTemp"></span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Solar Luminosity:</strong> <span id="periodSolar"></span>%
+                    </div>
+                    <div class="info-item full-width">
+                        <strong>Major Factors:</strong> <span id="periodFactors"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Factor Comparison Tab -->
+        <div class="tab-content" id="comparison">
+            <h2>Factor Comparison &amp; Analysis</h2>
+            <p class="section-description">See how different parameters affect Earth's temperature</p>
+            
+            <div class="comparison-controls">
+                <div class="form-group">
+                    <label class="form-label">Select Factor to Vary:</label>
+                    <select id="comparisonFactor" class="form-control">
+                        <option value="albedo">Albedo (Ice-Albedo Feedback)</option>
+                        <option value="solar">Solar Constant (Faint Young Sun)</option>
+                        <option value="greenhouse">Atmospheric Layers (Greenhouse Effect)</option>
+                        <option value="emissivity">Atmospheric Emissivity</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="comparisonChart" style="max-height: 400px;"></canvas>
+            </div>
+
+            <div class="comparison-scenarios">
+                <h3>Key Scenarios</h3>
+                <div class="scenario-grid">
+                    <div class="scenario-card" style="background-color: var(--color-bg-1);">
+                        <h4>❄️ Snowball Earth</h4>
+                        <p><strong>Albedo:</strong> 0.6-0.8</p>
+                        <p><strong>Result:</strong> -50°C to -10°C</p>
+                        <p>High ice coverage reflects most solar radiation</p>
+                    </div>
+                    <div class="scenario-card" style="background-color: var(--color-bg-3);">
+                        <h4>🌍 Current Earth</h4>
+                        <p><strong>Albedo:</strong> 0.30</p>
+                        <p><strong>Result:</strong> ~15°C</p>
+                        <p>Balanced system with moderate greenhouse effect</p>
+                    </div>
+                    <div class="scenario-card" style="background-color: var(--color-bg-4);">
+                        <h4>🔥 Hot Greenhouse</h4>
+                        <p><strong>Layers:</strong> 5-10</p>
+                        <p><strong>Result:</strong> 30-60°C</p>
+                        <p>Strong greenhouse effect traps heat</p>
+                    </div>
+                    <div class="scenario-card" style="background-color: var(--color-bg-2);">
+                        <h4>☀️ Faint Young Sun</h4>
+                        <p><strong>Solar:</strong> 70% of current</p>
+                        <p><strong>Result:</strong> Would freeze without greenhouse gases</p>
+                        <p>Solved by high CO₂/CH₄ in early atmosphere</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Education Tab -->
+        <div class="tab-content" id="education">
+            <h2>About the Model</h2>
+            
+            <div class="education-section">
+                <div class="card">
+                    <div class="card__body">
+                        <h3>Stefan-Boltzmann Law</h3>
+                        <p>The Stefan-Boltzmann law describes the power radiated from a black body in terms of its temperature:</p>
+                        <div class="formula">P = σ × A × T⁴</div>
+                        <p>where σ = 5.67×10⁻⁸ W/(m²·K⁴) is the Stefan-Boltzmann constant, A is the surface area, and T is the absolute temperature in Kelvin.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card__body">
+                        <h3>Energy Balance Principle</h3>
+                        <p>Earth's temperature is determined by the balance between incoming solar radiation and outgoing thermal radiation:</p>
+                        <div class="formula">Incoming Energy = Outgoing Energy</div>
+                        <p>The incoming solar energy per unit area is (1-α) × S₀/4, where the factor of 4 accounts for the geometry (sphere surface area is 4 times the cross-sectional area).</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card__body">
+                        <h3>Temperature Models</h3>
+                        
+                        <h4>No Atmosphere:</h4>
+                        <div class="formula">T = [(1-α) × S₀ / (4 × σ × ε)]^(1/4)</div>
+                        <p>Without an atmosphere, Earth would be much colder (~255K or -18°C).</p>
+                        
+                        <h4>One-Layer Atmosphere:</h4>
+                        <div class="formula">T = [(1 + ε_atm) × (1-α) × S₀ / (4 × σ)]^(1/4)</div>
+                        <p>A single atmospheric layer absorbs and re-emits infrared radiation, warming the surface.</p>
+                        
+                        <h4>N-Layer Atmosphere:</h4>
+                        <div class="formula">T = [(1 + n × ε_atm) × (1-α) × S₀ / (4 × σ)]^(1/4)</div>
+                        <p>Multiple atmospheric layers enhance the greenhouse effect proportionally.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card__body">
+                        <h3>Greenhouse Effect</h3>
+                        <p>The greenhouse effect is the process by which radiation from Earth's surface is absorbed by atmospheric gases and re-radiated in all directions, including back to the surface. This trapped heat warms the planet beyond what would be expected from solar radiation alone.</p>
+                        <p><strong>Natural Greenhouse Gases:</strong> Water vapor (H₂O), Carbon dioxide (CO₂), Methane (CH₄), Nitrous oxide (N₂O)</p>
+                        <p>The natural greenhouse effect raises Earth's temperature by approximately 33K (from 255K to 288K).</p>
+                    </div>
+                </div>
+
+                <h3>Key Parameters</h3>
+                <div class="parameter-grid">
+                    <div class="parameter-card">
+                        <div class="parameter-icon">☀️</div>
+                        <h4>Solar Constant</h4>
+                        <div class="parameter-value">1361 W/m²</div>
+                        <p>The amount of solar energy received per unit area at Earth's distance from the Sun</p>
+                    </div>
+                    
+                    <div class="parameter-card">
+                        <div class="parameter-icon">🌨️</div>
+                        <h4>Earth's Albedo</h4>
+                        <div class="parameter-value">0.30</div>
+                        <p>About 30% of incoming solar radiation is reflected back to space</p>
+                        <div class="albedo-examples">
+                            <small>
+                                <strong>Examples:</strong><br>
+                                Fresh snow: 0.85 | Sea ice: 0.60<br>
+                                Desert: 0.35 | Forest: 0.12<br>
+                                Ocean: 0.06
+                            </small>
+                        </div>
+                    </div>
+                    
+                    <div class="parameter-card">
+                        <div class="parameter-icon">📐</div>
+                        <h4>Stefan-Boltzmann Constant</h4>
+                        <div class="parameter-value">5.67×10⁻⁸</div>
+                        <p>Fundamental constant relating temperature to radiated power (W/(m²·K⁴))</p>
+                    </div>
+                    
+                    <div class="parameter-card">
+                        <div class="parameter-icon">🌡️</div>
+                        <h4>Surface Emissivity</h4>
+                        <div class="parameter-value">0.94</div>
+                        <p>Earth's surface is a near-perfect black body radiator (1.0 = perfect)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>Earth Surface Temperature Modeling Project | Interactive Physics Simulation</p>
+            <p>Based on radiative transfer equations and energy balance principles</p>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
