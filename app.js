@@ -42,15 +42,19 @@ function calculateTemperature() {
   
   let temperature;
   if (layers === 0) {
-    // No atmosphere model
+    // No atmosphere model: T = [(1-α)S₀/(4σε_s)]^(1/4)
     temperature = Math.pow(
       ((1 - albedo) * solarConstant) / (4 * STEFAN_BOLTZMANN * emissivity),
       0.25
     );
   } else {
     // N-layer atmosphere model
+    // Effective emissivity: ε_eff = 1 - (1 - ε_atm)^n
+    const effectiveEmissivity = 1 - Math.pow(1 - atmEmissivity, layers);
+    
+    // Temperature: T = [(1-α)S₀/(4σε_s) × (1 + ε_eff)]^(1/4)
     temperature = Math.pow(
-      ((1 + layers * atmEmissivity) * (1 - albedo) * solarConstant) / (4 * STEFAN_BOLTZMANN),
+      ((1 - albedo) * solarConstant) / (4 * STEFAN_BOLTZMANN * emissivity) * (1 + effectiveEmissivity),
       0.25
     );
   }
@@ -86,11 +90,14 @@ function updateDisplay() {
   // Update formula display
   let formula;
   if (state.layers === 0) {
-    formula = `T = [(1-α) × S₀ / (4 × σ × ε)]^(1/4)<br>T = [(1-${state.albedo}) × ${state.solarConstant} / (4 × 5.67×10⁻⁸ × ${state.emissivity})]^(1/4)`;
-  } else if (state.layers === 1) {
-    formula = `T = [(1 + ε_atm) × (1-α) × S₀ / (4 × σ)]^(1/4)<br>T = [(1 + ${state.atmEmissivity}) × (1-${state.albedo}) × ${state.solarConstant} / (4 × 5.67×10⁻⁸)]^(1/4)`;
+    formula = `T = [(1-α) × S₀ / (4 × σ × ε_s)]^(1/4)<br>T = [(1-${state.albedo}) × ${state.solarConstant} / (4 × 5.67×10⁻⁸ × ${state.emissivity})]^(1/4)`;
   } else {
-    formula = `T = [(1 + n × ε_atm) × (1-α) × S₀ / (4 × σ)]^(1/4)<br>T = [(1 + ${state.layers} × ${state.atmEmissivity}) × (1-${state.albedo}) × ${state.solarConstant} / (4 × 5.67×10⁻⁸)]^(1/4)`;
+    const effectiveEmissivity = 1 - Math.pow(1 - state.atmEmissivity, state.layers);
+    if (state.layers === 1) {
+      formula = `ε_eff = 1 - (1 - ε_atm)^n = ${effectiveEmissivity.toFixed(3)}<br>T = [(1-α) × S₀ / (4 × σ × ε_s) × (1 + ε_eff)]^(1/4)<br>T = [(1-${state.albedo}) × ${state.solarConstant} / (4 × 5.67×10⁻⁸ × ${state.emissivity}) × (1 + ${effectiveEmissivity.toFixed(3)})]^(1/4)`;
+    } else {
+      formula = `ε_eff = 1 - (1 - ${state.atmEmissivity})^${state.layers} = ${effectiveEmissivity.toFixed(3)}<br>T = [(1-α) × S₀ / (4 × σ × ε_s) × (1 + ε_eff)]^(1/4)<br>T = [(1-${state.albedo}) × ${state.solarConstant} / (4 × 5.67×10⁻⁸ × ${state.emissivity}) × (1 + ${effectiveEmissivity.toFixed(3)})]^(1/4)`;
+    }
   }
   document.getElementById('formulaText').innerHTML = formula;
   
@@ -541,13 +548,18 @@ function calculateTempWithParams(params) {
   const { solarConstant, albedo, emissivity, layers, atmEmissivity } = params;
   
   if (layers === 0) {
+    // No atmosphere: T = [(1-α)S₀/(4σε_s)]^(1/4)
     return Math.pow(
       ((1 - albedo) * solarConstant) / (4 * STEFAN_BOLTZMANN * emissivity),
       0.25
     );
   } else {
+    // N-layer atmosphere with effective emissivity
+    const effectiveEmissivity = 1 - Math.pow(1 - atmEmissivity, layers);
+    
+    // T = [(1-α)S₀/(4σε_s) × (1 + ε_eff)]^(1/4)
     return Math.pow(
-      ((1 + layers * atmEmissivity) * (1 - albedo) * solarConstant) / (4 * STEFAN_BOLTZMANN),
+      ((1 - albedo) * solarConstant) / (4 * STEFAN_BOLTZMANN * emissivity) * (1 + effectiveEmissivity),
       0.25
     );
   }

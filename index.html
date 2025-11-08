@@ -249,16 +249,16 @@
                         <h3>Temperature Models</h3>
                         
                         <h4>No Atmosphere:</h4>
-                        <div class="formula">T = [(1-α) × S₀ / (4 × σ × ε)]^(1/4)</div>
+                        <div class="formula">T = [(1-α) × S₀ / (4 × σ × ε_s)]^(1/4)</div>
                         <p>Without an atmosphere, Earth would be much colder (~255K or -18°C).</p>
                         
-                        <h4>One-Layer Atmosphere:</h4>
-                        <div class="formula">T = [(1 + ε_atm) × (1-α) × S₀ / (4 × σ)]^(1/4)</div>
-                        <p>A single atmospheric layer absorbs and re-emits infrared radiation, warming the surface.</p>
+                        <h4>Effective Atmospheric Emissivity:</h4>
+                        <div class="formula">ε_eff = 1 - (1 - ε_atm)^n</div>
+                        <p>The cumulative emissivity of n atmospheric layers compounds non-linearly.</p>
                         
                         <h4>N-Layer Atmosphere:</h4>
-                        <div class="formula">T = [(1 + n × ε_atm) × (1-α) × S₀ / (4 × σ)]^(1/4)</div>
-                        <p>Multiple atmospheric layers enhance the greenhouse effect proportionally.</p>
+                        <div class="formula">T = [(1-α) × S₀ / (4 × σ × ε_s) × (1 + ε_eff)]^(1/4)</div>
+                        <p>Multiple atmospheric layers enhance the greenhouse effect. The effective emissivity increases with more layers, warming the surface beyond the no-atmosphere case.</p>
                     </div>
                 </div>
 
