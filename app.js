@@ -109,10 +109,19 @@ function updateDisplay() {
 function drawEnergyDiagram() {
   const canvas = document.getElementById('energyDiagram');
   if (!canvas) return;
-  
+  // Make the canvas match its CSS display size and support high-DPI
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  const displayWidth = Math.max(300, Math.round(rect.width));
+  const displayHeight = Math.max(240, Math.round(rect.height));
+  canvas.width = Math.round(displayWidth * dpr);
+  canvas.height = Math.round(displayHeight * dpr);
+
   const ctx = canvas.getContext('2d');
-  const width = canvas.width;
-  const height = canvas.height;
+  // Scale drawing operations for device pixel ratio
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const width = displayWidth;
+  const height = displayHeight;
   
   // Clear canvas
   ctx.clearRect(0, 0, width, height);
@@ -120,63 +129,84 @@ function drawEnergyDiagram() {
   // Colors
   const sunColor = '#FDB813';
   const reflectedColor = '#87CEEB';
-  const absorbedColor = '#FF6B6B';
+  const absorbedColor = '#005368ff';
   const emittedColor = '#9B59B6';
   const atmColor = 'rgba(100, 149, 237, 0.3)';
   
+  // Layout adaptively based on canvas size
+  const centerX = Math.round(width * 0.45);
+  const centerY = Math.round(height * 0.55);
+  const sunX = Math.round(width * 0.12);
+  const sunY = Math.round(height * 0.18);
+
+  // Earth radius scales with canvas
+  const earthRadius = Math.round(Math.min(width, height) * 0.12);
+
   // Draw Sun
   ctx.fillStyle = sunColor;
   ctx.beginPath();
-  ctx.arc(50, 50, 25, 0, Math.PI * 2);
+  ctx.arc(sunX, sunY, Math.max(12, Math.round(Math.min(width, height) * 0.06)), 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#333';
-  ctx.font = '12px Arial';
-  ctx.fillText('Sun', 35, 90);
-  
+  ctx.font = Math.max(10, Math.round(Math.min(width, height) * 0.03)) + 'px Arial';
+  ctx.fillText('Sun', sunX - 6, sunY + Math.max(18, Math.round(Math.min(width, height) * 0.08)));
+
   // Incoming solar radiation arrow
-  drawArrow(ctx, 80, 50, 180, 140, sunColor, 'Incoming\nSolar', 3);
-  
+  drawArrow(ctx, sunX, sunY + 30, centerX - earthRadius, centerY , sunColor, 'Incoming\nSolar', 3);
+
   // Earth
   ctx.fillStyle = '#4A90E2';
   ctx.beginPath();
-  ctx.arc(200, 200, 40, 0, Math.PI * 2);
+  ctx.arc(centerX, centerY, earthRadius, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#2ECC71';
   ctx.beginPath();
-  ctx.arc(200, 200, 35, 0, Math.PI * 2);
+  ctx.arc(centerX, centerY, Math.max(earthRadius - 5, Math.round(earthRadius * 0.8)), 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#333';
-  ctx.font = '12px Arial';
-  ctx.fillText('Earth', 180, 255);
+  ctx.font = Math.max(11, Math.round(Math.min(width, height) * 0.035)) + 'px Arial';
+  ctx.fillText('Earth', centerX - earthRadius, centerY + earthRadius + 16);
   
   // Reflected radiation
-  drawArrow(ctx, 150, 170, 60, 80, reflectedColor, 'Reflected', 2);
+  drawArrow(ctx, 200, 170, 90, 70, reflectedColor, 'Reflected', 2);
   
   // Absorbed radiation
   ctx.fillStyle = absorbedColor;
   ctx.font = '11px Arial';
   ctx.fillText('Absorbed', 210, 180);
   
-  // Atmospheric layer(s)
+  // Atmospheric layer(s) - draw proportional rings and fit them inside the canvas
   if (state.layers > 0) {
     ctx.strokeStyle = atmColor;
     ctx.fillStyle = atmColor;
-    for (let i = 0; i < Math.min(state.layers, 3); i++) {
+
+    const maxLayersToDraw = Math.min(Math.max(1, Math.round(state.layers)), 12); // cap at 12 for readability
+
+    // Compute available radius for the outermost atmosphere
+    const maxAvailableRadius = Math.min(width - centerX - 20, centerY - 20, Math.min(width, height) * 0.45);
+    const startRadius = earthRadius + Math.max(6, Math.round(earthRadius * 0.25));
+    let spacing = (maxAvailableRadius - startRadius) / Math.max(maxLayersToDraw, 1);
+    if (!isFinite(spacing) || spacing < 4) spacing = 6;
+    spacing = Math.min(spacing, 30);
+
+    for (let i = 0; i < maxLayersToDraw; i++) {
+      const r = startRadius + i * spacing;
       ctx.beginPath();
-      ctx.arc(200, 200, 60 + i * 15, 0, Math.PI * 2);
+      ctx.arc(centerX, centerY, r, 0, Math.PI * 2);
       ctx.stroke();
     }
+
     ctx.fillStyle = '#333';
-    ctx.font = '11px Arial';
-    ctx.fillText('Atmosphere', 250, 120);
-    ctx.fillText(`(${state.layers} layer${state.layers > 1 ? 's' : ''})`, 250, 135);
-    
-    // Greenhouse effect arrows
-    drawArrow(ctx, 240, 180, 290, 150, emittedColor, 'IR out', 2);
-    drawArrow(ctx, 240, 220, 290, 250, emittedColor, 'IR back', 2);
+    ctx.font = Math.max(11, Math.round(Math.min(width, height) * 0.03)) + 'px Arial';
+    ctx.fillText('Atmosphere', centerX + Math.round(earthRadius * 1.2), centerY - Math.round(earthRadius * 1.5));
+    ctx.fillText(`(${state.layers} layer${state.layers > 1 ? 's' : ''})`, centerX + Math.round(earthRadius * 1.2), centerY - Math.round(earthRadius * 1.2));
+
+    // Greenhouse effect arrows (position relative to Earth)
+    drawArrow(ctx, centerX + earthRadius, centerY - 10, centerX + earthRadius + Math.round(spacing / 1.5), centerY - Math.round(spacing * 0.8), emittedColor, 'IR out', 2);
+    drawArrow(ctx, centerX + earthRadius, centerY + 10, centerX + earthRadius + Math.round(spacing / 1.5), centerY + Math.round(spacing * 0.8), emittedColor, 'IR back', 2);
   } else {
     // Direct emission to space
-    drawArrow(ctx, 230, 180, 300, 150, emittedColor, 'IR to\nspace', 2);
+    drawArrow(ctx, centerX + earthRadius, centerY - 10, centerX + earthRadius + 60, centerY - 60, emittedColor, 'IR to\nspace', 2);
   }
 }
 

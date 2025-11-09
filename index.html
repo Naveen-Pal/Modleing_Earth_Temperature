@@ -10,7 +10,7 @@
 <body>
     <div class="header">
         <div class="container">
-            <h1>🌍 Earth Surface Temperature Modeling</h1>
+            <h1>Earth Surface Temperature Modeling</h1>
             <p class="subtitle">Interactive simulation and visualization of Earth's temperature dynamics</p>
         </div>
     </div>
@@ -92,6 +92,20 @@
                     </div>
                 </div>
 
+                <!-- Middle column: Energy diagram -->
+                <div class="diagram-panel">
+                    <h2>Energy Balance Diagram</h2>
+                    <div class="energy-diagram">
+                        <canvas id="energyDiagram" width="400" height="300"></canvas>
+                    </div>
+
+                    <div class="formula-display">
+                        <h3>Formula Used:</h3>
+                        <div id="formulaText" class="formula"></div>
+                    </div>
+
+                </div>
+
                 <div class="results-panel">
                     <h2>Calculated Results</h2>
                     
@@ -124,15 +138,7 @@
                         </div>
                     </div>
 
-                    <div class="formula-display">
-                        <h3>Formula Used:</h3>
-                        <div id="formulaText" class="formula"></div>
-                    </div>
-
-                    <div class="energy-diagram">
-                        <h3>Energy Balance Diagram</h3>
-                        <canvas id="energyDiagram" width="400" height="300"></canvas>
-                    </div>
+                    <!-- Energy diagram moved to middle column -->
                 </div>
             </div>
         </div>
